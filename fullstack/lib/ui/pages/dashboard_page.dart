@@ -9,6 +9,7 @@ import 'jobs_page.dart';
 import 'mail_page.dart';
 import 'overview_page.dart';
 import 'plans_page.dart';
+import 'plesk_migration_page.dart';
 import 'servers_page.dart';
 import 'ssl_page.dart';
 import 'subscriptions_page.dart';
@@ -142,6 +143,9 @@ class DashboardPage extends StatefulComponent {
         ),
       '/dashboard/jobs' when _jobs != null => JobsPage(
           jobs: _jobs,
+        ),
+      '/dashboard/migrations' when role == 'admin' => PleskMigrationPage(
+          plans: _plans,
         ),
       _ => OverviewPage(
           role: role,

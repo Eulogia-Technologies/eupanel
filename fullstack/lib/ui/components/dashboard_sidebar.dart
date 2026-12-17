@@ -203,6 +203,8 @@ class EuPanelDashboardSidebar extends StatelessComponent {
         const _SidebarItem(label: 'Servers', href: '/dashboard/servers'),
         const _SidebarItem(label: 'Plans', href: '/dashboard/plans'),
         const _SidebarItem(label: 'Jobs', href: '/dashboard/jobs'),
+        const _SidebarItem(
+            label: 'Import from Plesk', href: '/dashboard/migrations'),
       ],
       const _SidebarItem(label: 'Backups', href: '/dashboard/backups'),
     ];
