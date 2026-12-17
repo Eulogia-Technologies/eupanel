@@ -435,6 +435,69 @@ if [[ ! -x /usr/local/bin/wp ]]; then
 fi
 log "WP-CLI installed at /usr/local/bin/wp."
 
+# ── Roundcube Webmail (webmail.<domain> wildcard subdomain) ────────────────
+info "Installing Roundcube Webmail for webmail.<domain>…"
+apt-get install -y -qq php8.3-sqlite3 php8.3-intl php8.3-mbstring php8.3-xml php8.3-zip
+RC_VERSION="1.6.9"
+RC_DIR="/var/www/roundcube"
+RC_TAR="/tmp/roundcubemail.tar.gz"
+if [[ ! -d "$RC_DIR" ]]; then
+    curl -fsSL \
+        "https://github.com/roundcube/roundcubemail/releases/download/${RC_VERSION}/roundcubemail-${RC_VERSION}-complete.tar.gz" \
+        -o "$RC_TAR"
+    tar -xzf "$RC_TAR" -C /var/www
+    mv "/var/www/roundcubemail-${RC_VERSION}" "$RC_DIR"
+    rm -f "$RC_TAR"
+fi
+mkdir -p "${RC_DIR}/db" "${RC_DIR}/temp" "${RC_DIR}/logs"
+RC_DES_KEY=$(gen_hex 12)
+cat > "${RC_DIR}/config/config.inc.php" <<ROUNDCUBE
+<?php
+\$config['db_dsnw'] = 'sqlite:///${RC_DIR}/db/sqlite.db?mode=0646';
+\$config['imap_host'] = 'localhost:143';
+\$config['smtp_host'] = 'localhost:587';
+\$config['smtp_user'] = '%u';
+\$config['smtp_pass'] = '%p';
+\$config['support_url'] = '';
+\$config['product_name'] = 'EuPanel Webmail';
+\$config['des_key'] = '${RC_DES_KEY}';
+\$config['plugins'] = ['archive', 'zipdownload'];
+\$config['skin'] = 'elastic';
+ROUNDCUBE
+chown -R www-data:www-data "$RC_DIR"
+
+cat > /etc/nginx/sites-available/eupanel-webmail.conf <<'WEBM'
+# Wildcard webmail subdomain: serves Roundcube on webmail.<any-hosted-domain>
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ~^webmail\..+$;
+
+    root /var/www/roundcube;
+    index index.php;
+
+    client_max_body_size 50M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    location ~ ^/(config|temp|logs|db)/ {
+        deny all;
+    }
+}
+WEBM
+ln -sf /etc/nginx/sites-available/eupanel-webmail.conf \
+       /etc/nginx/sites-enabled/eupanel-webmail.conf
+nginx -t && systemctl reload nginx || true
+log "Roundcube Webmail installed for webmail.<domain>."
+
 # =============================================================================
 #  9. LANGUAGE RUNTIMES  (Dart)
 # =============================================================================
@@ -534,6 +597,9 @@ GITHUB_CLIENT_SECRET=
 PANEL_BASE_URL=${PANEL_BASE_URL}
 PANEL_FRONTEND_URL=${PANEL_BASE_URL}
 APP_URL=${PANEL_BASE_URL}
+SERVER_IP=${SERVER_IP}
+PMA_TOKEN=${PMA_TOKEN}
+WEBMAIL_BASE_URL=${PANEL_DOMAIN:+https://webmail.${PANEL_DOMAIN}}
 
 # Auto-deploy webhook — used by POST /webhooks/deploy
 # Set this as the Secret when adding the webhook in your GitHub repo settings

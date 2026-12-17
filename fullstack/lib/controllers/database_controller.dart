@@ -1,13 +1,37 @@
+import 'dart:io';
+
 import 'package:backend/models/database_model.dart';
 import 'package:backend/services/job_service.dart';
 import 'package:flint_dart/flint_dart.dart';
 
 class DatabaseController extends Controller {
+  String _resolvePhpMyAdminUrl() {
+    var token = FlintEnv.get('PMA_TOKEN', '').trim();
+    if (token.isEmpty) {
+      final tokenFile = File('/etc/eupanel/pma_token');
+      if (tokenFile.existsSync()) {
+        token = tokenFile.readAsStringSync().trim();
+      }
+    }
+    if (token.isEmpty) return '';
+    final base = FlintEnv.get('APP_URL', '').trim().replaceAll(RegExp(r'/$'), '');
+    return base.isNotEmpty ? '$base/$token/' : '/$token/';
+  }
+
   Future<Response> index() async {
     final records = await DatabaseModel().all();
+    final pmaUrl = _resolvePhpMyAdminUrl();
     return res.json({
       'status': 'success',
-      'data': records.map((record) => record.toMap()).toList(),
+      'phpMyAdminUrl': pmaUrl,
+      'data': records.map((record) {
+        final map = Map<String, dynamic>.from(record.toMap());
+        map.remove('password');
+        if (pmaUrl.isNotEmpty) {
+          map['phpMyAdminUrl'] = pmaUrl;
+        }
+        return map;
+      }).toList(),
     });
   }
 

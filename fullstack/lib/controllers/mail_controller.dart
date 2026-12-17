@@ -1,21 +1,36 @@
 import 'package:backend/models/mail_account_model.dart';
 import 'package:backend/services/job_service.dart';
 import 'package:backend/services/mail_provisioning_service.dart';
+import 'package:backend/services/powerdns_service.dart';
 import 'package:flint_dart/flint_dart.dart';
 
 class MailController extends Controller {
   final MailProvisioningService _provisioning = MailProvisioningService();
+  final PowerDnsService _powerDns = PowerDnsService();
+
+  String _webmailUrlFor(String domain) {
+    final clean = domain.trim().toLowerCase();
+    if (clean.isNotEmpty) return 'https://webmail.$clean';
+    return FlintEnv.get('WEBMAIL_BASE_URL', '').trim();
+  }
 
   Future<Response> index() async {
     final domainFilter = (req.query['domain'] ?? '').toString().trim().toLowerCase();
     final records = domainFilter.isNotEmpty
         ? await MailAccount().whereSimple('domain', domainFilter)
         : await MailAccount().all();
+    final fallbackWebmail = FlintEnv.get('WEBMAIL_BASE_URL', '').trim();
     return res.json({
       'status': 'success',
+      'webmailBaseUrl': fallbackWebmail,
       'data': records.map((record) {
         final map = Map<String, dynamic>.from(record.toMap());
         map.remove('password');
+        final domain = (map['domain'] ?? '').toString();
+        map['webmailUrl'] = _webmailUrlFor(domain);
+        if (fallbackWebmail.isNotEmpty) {
+          map['fallbackWebmailUrl'] = fallbackWebmail;
+        }
         return map;
       }).toList(),
     });
@@ -62,11 +77,24 @@ class MailController extends Controller {
 
       final safeAccount = Map<String, dynamic>.from(account?.toMap() ?? {});
       safeAccount.remove('password');
+      safeAccount['webmailUrl'] = _webmailUrlFor(domain);
+
+      final serverIp = FlintEnv.get('SERVER_IP', '').trim();
+      if (_powerDns.isConfigured && serverIp.isNotEmpty) {
+        try {
+          await _powerDns.syncZoneRecords(domain, [
+            {'name': 'webmail', 'type': 'A', 'content': serverIp, 'ttl': 3600},
+            {'name': 'mail', 'type': 'A', 'content': serverIp, 'ttl': 3600},
+            {'name': '@', 'type': 'MX', 'content': 'mail.$domain', 'priority': 10, 'ttl': 3600},
+          ]);
+        } catch (_) {}
+      }
 
       return res.status(201).json({
         'status': 'success',
         'data': {
           'mailAccount': safeAccount,
+          'webmailUrl': safeAccount['webmailUrl'],
           'provisioning': provisionResult,
           'job': job?.toMap(),
         }
