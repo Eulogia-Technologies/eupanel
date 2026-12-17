@@ -9,6 +9,7 @@ import 'job_routes.dart';
 import 'mail_routes.dart';
 import 'domain_routes.dart';
 import 'plan_routes.dart';
+import 'plesk_import_routes.dart';
 import 'runtime_routes.dart';
 import 'server_routes.dart';
 import 'site_routes.dart';
@@ -69,5 +70,6 @@ class AppRoutes extends RouteGroup {
 
     // System management (admin only)
     app.routes(SystemRoutes());
+    app.routes(PleskImportRoutes());
   }
 }

@@ -9,3 +9,4 @@ environment:
 dependencies:
   flint_dart: ^1.6.9
   crypto: ^3.0.3
+  xml: ^6.6.1

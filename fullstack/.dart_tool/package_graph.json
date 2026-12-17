@@ -8,9 +8,24 @@
       "version": "1.0.0+29",
       "dependencies": [
         "crypto",
-        "flint_dart"
+        "flint_dart",
+        "xml"
       ],
       "devDependencies": []
+    },
+    {
+      "name": "xml",
+      "version": "6.6.1",
+      "dependencies": [
+        "collection",
+        "meta",
+        "petitparser"
+      ]
+    },
+    {
+      "name": "crypto",
+      "version": "3.0.8",
+      "dependencies": []
     },
     {
       "name": "flint_dart",
@@ -36,90 +51,39 @@
       ]
     },
     {
+      "name": "petitparser",
+      "version": "7.3.0",
+      "dependencies": [
+        "collection",
+        "meta"
+      ]
+    },
+    {
+      "name": "meta",
+      "version": "1.19.0",
+      "dependencies": []
+    },
+    {
+      "name": "collection",
+      "version": "1.19.1",
+      "dependencies": []
+    },
+    {
       "name": "redis",
       "version": "4.1.0",
       "dependencies": []
     },
     {
-      "name": "path",
-      "version": "1.9.1",
-      "dependencies": []
-    },
-    {
-      "name": "package_config",
-      "version": "3.0.0",
+      "name": "watcher",
+      "version": "1.2.1",
       "dependencies": [
-        "meta"
+        "async",
+        "path"
       ]
-    },
-    {
-      "name": "flint_ai",
-      "version": "0.1.0",
-      "dependencies": []
     },
     {
       "name": "args",
       "version": "2.7.0",
-      "dependencies": []
-    },
-    {
-      "name": "universal_web",
-      "version": "1.1.1+2",
-      "dependencies": [
-        "web"
-      ]
-    },
-    {
-      "name": "web",
-      "version": "1.1.1",
-      "dependencies": []
-    },
-    {
-      "name": "mime",
-      "version": "2.1.0",
-      "dependencies": []
-    },
-    {
-      "name": "flint_client",
-      "version": "0.1.1",
-      "dependencies": [
-        "clock",
-        "path",
-        "web"
-      ]
-    },
-    {
-      "name": "dart_jsonwebtoken",
-      "version": "3.4.2",
-      "dependencies": [
-        "clock",
-        "convert",
-        "pointycastle"
-      ]
-    },
-    {
-      "name": "pointycastle",
-      "version": "4.0.0",
-      "dependencies": [
-        "collection",
-        "convert"
-      ]
-    },
-    {
-      "name": "convert",
-      "version": "3.1.2",
-      "dependencies": [
-        "typed_data"
-      ]
-    },
-    {
-      "name": "clock",
-      "version": "1.1.3",
-      "dependencies": []
-    },
-    {
-      "name": "crypto",
-      "version": "3.0.8",
       "dependencies": []
     },
     {
@@ -133,47 +97,37 @@
       ]
     },
     {
-      "name": "mysql_dart",
-      "version": "3.0.3",
+      "name": "flint_ai",
+      "version": "0.1.0",
       "dependencies": []
     },
     {
-      "name": "bcrypt",
-      "version": "1.2.2",
-      "dependencies": []
-    },
-    {
-      "name": "typed_data",
-      "version": "1.4.0",
+      "name": "flint_client",
+      "version": "0.1.1",
       "dependencies": [
-        "collection"
+        "clock",
+        "path",
+        "web"
       ]
     },
     {
-      "name": "async",
-      "version": "2.13.1",
+      "name": "universal_web",
+      "version": "1.1.1+2",
       "dependencies": [
-        "collection",
+        "web"
+      ]
+    },
+    {
+      "name": "path",
+      "version": "1.9.1",
+      "dependencies": []
+    },
+    {
+      "name": "package_config",
+      "version": "3.0.0",
+      "dependencies": [
         "meta"
       ]
-    },
-    {
-      "name": "uuid",
-      "version": "4.7.0",
-      "dependencies": [
-        "crypto",
-        "fixnum"
-      ]
-    },
-    {
-      "name": "fixnum",
-      "version": "1.1.1",
-      "dependencies": []
-    },
-    {
-      "name": "collection",
-      "version": "1.19.1",
-      "dependencies": []
     },
     {
       "name": "mailer",
@@ -191,40 +145,16 @@
       ]
     },
     {
-      "name": "punycoder",
-      "version": "0.3.0",
-      "dependencies": []
-    },
-    {
-      "name": "logging",
-      "version": "1.3.0",
-      "dependencies": []
-    },
-    {
-      "name": "unorm_dart",
-      "version": "0.3.4",
-      "dependencies": []
-    },
-    {
-      "name": "intl",
-      "version": "0.20.3",
+      "name": "uuid",
+      "version": "4.7.0",
       "dependencies": [
-        "clock",
-        "meta",
-        "path"
+        "crypto",
+        "fixnum"
       ]
     },
     {
-      "name": "watcher",
-      "version": "1.2.1",
-      "dependencies": [
-        "async",
-        "path"
-      ]
-    },
-    {
-      "name": "meta",
-      "version": "1.19.0",
+      "name": "mime",
+      "version": "2.1.0",
       "dependencies": []
     },
     {
@@ -243,10 +173,77 @@
       ]
     },
     {
-      "name": "stream_channel",
-      "version": "2.1.4",
+      "name": "mysql_dart",
+      "version": "3.0.3",
+      "dependencies": []
+    },
+    {
+      "name": "dart_jsonwebtoken",
+      "version": "3.4.2",
       "dependencies": [
-        "async"
+        "clock",
+        "convert",
+        "pointycastle"
+      ]
+    },
+    {
+      "name": "bcrypt",
+      "version": "1.2.2",
+      "dependencies": []
+    },
+    {
+      "name": "async",
+      "version": "2.13.1",
+      "dependencies": [
+        "collection",
+        "meta"
+      ]
+    },
+    {
+      "name": "web",
+      "version": "1.1.1",
+      "dependencies": []
+    },
+    {
+      "name": "clock",
+      "version": "1.1.3",
+      "dependencies": []
+    },
+    {
+      "name": "unorm_dart",
+      "version": "0.3.4",
+      "dependencies": []
+    },
+    {
+      "name": "punycoder",
+      "version": "0.3.0",
+      "dependencies": []
+    },
+    {
+      "name": "intl",
+      "version": "0.20.3",
+      "dependencies": [
+        "clock",
+        "meta",
+        "path"
+      ]
+    },
+    {
+      "name": "logging",
+      "version": "1.3.0",
+      "dependencies": []
+    },
+    {
+      "name": "fixnum",
+      "version": "1.1.1",
+      "dependencies": []
+    },
+    {
+      "name": "pool",
+      "version": "1.5.3",
+      "dependencies": [
+        "async",
+        "stack_trace"
       ]
     },
     {
@@ -255,9 +252,11 @@
       "dependencies": []
     },
     {
-      "name": "buffer",
-      "version": "1.2.3",
-      "dependencies": []
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "dependencies": [
+        "async"
+      ]
     },
     {
       "name": "stack_trace",
@@ -267,11 +266,30 @@
       ]
     },
     {
-      "name": "pool",
-      "version": "1.5.3",
+      "name": "buffer",
+      "version": "1.2.3",
+      "dependencies": []
+    },
+    {
+      "name": "pointycastle",
+      "version": "4.0.0",
       "dependencies": [
-        "async",
-        "stack_trace"
+        "collection",
+        "convert"
+      ]
+    },
+    {
+      "name": "convert",
+      "version": "3.1.2",
+      "dependencies": [
+        "typed_data"
+      ]
+    },
+    {
+      "name": "typed_data",
+      "version": "1.4.0",
+      "dependencies": [
+        "collection"
       ]
     }
   ],
