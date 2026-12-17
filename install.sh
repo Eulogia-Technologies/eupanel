@@ -363,12 +363,77 @@ systemctl enable --now vsftpd
 log "vsftpd installed with virtual users support."
 
 # =============================================================================
-#  8. Certbot
+#  8. Certbot, Mail Server (Postfix + Dovecot), and WP-CLI
 # =============================================================================
-section "8 / 12 — Certbot"
+section "8 / 12 — Certbot, Postfix/Dovecot Mail & WP-CLI"
 
 apt-get install -y -qq certbot python3-certbot-nginx
 log "Certbot installed."
+
+# ── Postfix + Dovecot (Virtual Mailboxes) ──────────────────────────────────
+info "Installing Postfix & Dovecot for virtual email hosting…"
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+    postfix dovecot-core dovecot-imapd dovecot-pop3d dovecot-lmtpd
+
+if ! id -u vmail >/dev/null 2>&1; then
+    groupadd -g 5000 vmail
+    useradd -g vmail -u 5000 vmail -d /var/mail/vhosts -m -s /usr/sbin/nologin
+fi
+mkdir -p /var/mail/vhosts
+chown -R vmail:vmail /var/mail/vhosts
+
+touch /etc/postfix/virtual_mailbox_domains \
+      /etc/postfix/virtual_mailbox_maps \
+      /etc/postfix/virtual_alias_maps \
+      /etc/dovecot/users
+chmod 640 /etc/dovecot/users
+chown root:dovecot /etc/dovecot/users 2>/dev/null || true
+
+postconf -e "virtual_mailbox_base = /var/mail/vhosts"
+postconf -e "virtual_mailbox_domains = hash:/etc/postfix/virtual_mailbox_domains"
+postconf -e "virtual_mailbox_maps = hash:/etc/postfix/virtual_mailbox_maps"
+postconf -e "virtual_alias_maps = hash:/etc/postfix/virtual_alias_maps"
+postconf -e "virtual_minimum_uid = 100"
+postconf -e "virtual_uid_maps = static:5000"
+postconf -e "virtual_gid_maps = static:5000"
+postconf -e "smtpd_sasl_type = dovecot"
+postconf -e "smtpd_sasl_path = private/auth"
+postconf -e "smtpd_sasl_auth_enable = yes"
+
+postmap /etc/postfix/virtual_mailbox_domains || true
+postmap /etc/postfix/virtual_mailbox_maps || true
+postmap /etc/postfix/virtual_alias_maps || true
+
+cat > /etc/dovecot/conf.d/99-eupanel-mail.conf <<'DOVECOT'
+mail_location = maildir:/var/mail/vhosts/%d/%n/Maildir
+passdb {
+  driver = passwd-file
+  args = scheme=SHA512-CRYPT username_format=%u /etc/dovecot/users
+}
+userdb {
+  driver = passwd-file
+  args = username_format=%u /etc/dovecot/users
+}
+service auth {
+  unix_listener /var/spool/postfix/private/auth {
+    mode = 0660
+    user = postfix
+    group = postfix
+  }
+}
+DOVECOT
+
+systemctl enable --now postfix dovecot 2>/dev/null || true
+log "Postfix + Dovecot configured with virtual mailbox support."
+
+# ── WP-CLI (1-Click WordPress Installer) ───────────────────────────────────
+info "Installing WP-CLI…"
+if [[ ! -x /usr/local/bin/wp ]]; then
+    curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+        -o /usr/local/bin/wp
+    chmod +x /usr/local/bin/wp
+fi
+log "WP-CLI installed at /usr/local/bin/wp."
 
 # =============================================================================
 #  9. LANGUAGE RUNTIMES  (Dart)
@@ -468,6 +533,7 @@ GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 PANEL_BASE_URL=${PANEL_BASE_URL}
 PANEL_FRONTEND_URL=${PANEL_BASE_URL}
+APP_URL=${PANEL_BASE_URL}
 
 # Auto-deploy webhook — used by POST /webhooks/deploy
 # Set this as the Secret when adding the webhook in your GitHub repo settings

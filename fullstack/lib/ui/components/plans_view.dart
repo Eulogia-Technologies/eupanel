@@ -1,4 +1,4 @@
-import 'package:flint_ui/flint_ui.dart';
+import 'package:flint_dart/ui.dart';
 import 'package:universal_web/web.dart' as web;
 import 'dashboard_page_topbar.dart';
 import 'limit_metric.dart';

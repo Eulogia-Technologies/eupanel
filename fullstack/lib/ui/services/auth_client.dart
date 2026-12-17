@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flint_ui/flint_ui.dart';
+import 'package:flint_dart/ui.dart';
 
 import '../middleware/auth_middleware.dart';
 

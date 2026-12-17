@@ -18,10 +18,22 @@ class DnsRoutes extends RouteGroup {
       '/zones',
       auth.handle(useController(DnsController.new, (c) => c.createZone())),
     );
+    app.get(
+      '/domains/:domain/records',
+      auth.handle(useController(DnsController.new, (c) => c.listRecordsByDomain())),
+    );
     app.get('/zones/:zoneId/records', auth.handle(useController(DnsController.new, (c) => c.listRecords())));
     app.post(
       '/zones/:zoneId/records',
       auth.handle(useController(DnsController.new, (c) => c.createRecord())),
+    );
+    app.put(
+      '/zones/:zoneId/records/:recordId',
+      auth.handle(useController(DnsController.new, (c) => c.updateRecord())),
+    );
+    app.delete(
+      '/zones/:zoneId/records/:recordId',
+      auth.handle(useController(DnsController.new, (c) => c.deleteRecord())),
     );
   }
 }

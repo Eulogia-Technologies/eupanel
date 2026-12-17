@@ -1,4 +1,4 @@
-import 'package:flint_ui/flint_ui.dart';
+import 'package:flint_dart/ui.dart';
 
 import 'pages/dashboard_page.dart';
 import 'pages/login_page.dart';

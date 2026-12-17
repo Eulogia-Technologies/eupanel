@@ -18,7 +18,7 @@ import 'package:backend/models/subscription_model.dart';
 import 'package:flint_dart/schema.dart';
 import 'package:backend/models/user_model.dart';
 
-void main(_, SendPort? sendPort) {
+void main(List<String> args, SendPort? sendPort) {
   runTableRegistry([
     User().table,
     // Phase 1
@@ -40,5 +40,5 @@ void main(_, SendPort? sendPort) {
     // GitHub integration
     GithubToken().table,
     GitDeploy().table,
-  ], _, sendPort);
+  ], args, sendPort);
 }

@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:backend/models/plan_model.dart';
 import 'package:backend/models/subscription_model.dart';
 import 'package:backend/models/user_model.dart';
 import 'package:backend/services/domain_service.dart';
 import 'package:backend/services/hosting_username_service.dart';
+import 'package:backend/services/internal_command_service.dart';
 import 'package:backend/services/password_generator_service.dart';
 import 'package:backend/services/provisioning_service.dart';
+import 'package:flint_dart/auth.dart';
 import 'package:flint_dart/flint_dart.dart';
 
 /// Handles subscription creation, lookup, and cancellation.
@@ -175,6 +179,127 @@ class SubscriptionService {
     }
 
     await _provisioning.deprovision(id);
+  }
+
+  Future<Map<String, dynamic>> suspend(String id, {String? actorId}) async {
+    final sub = await Subscription().find(id);
+    if (sub == null) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+    if (actorId != null && !_canAccess(sub, actorId)) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+
+    final domain = (sub.primaryDomain ?? '').trim().toLowerCase();
+    if (domain.isNotEmpty && Platform.isLinux) {
+      final enabledLink = Link('/etc/nginx/sites-enabled/$domain.conf');
+      if (await enabledLink.exists()) {
+        await enabledLink.delete();
+      }
+      await const InternalCommandService().run(
+        'systemctl',
+        ['reload', 'nginx'],
+        throwOnError: false,
+      );
+    }
+
+    final updated = await sub.update(id: id, data: {'status': 'suspended'});
+    return (updated ?? sub).toMap();
+  }
+
+  Future<Map<String, dynamic>> unsuspend(String id, {String? actorId}) async {
+    final sub = await Subscription().find(id);
+    if (sub == null) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+    if (actorId != null && !_canAccess(sub, actorId)) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+
+    final domain = (sub.primaryDomain ?? '').trim().toLowerCase();
+    if (domain.isNotEmpty && Platform.isLinux) {
+      final available = File('/etc/nginx/sites-available/$domain.conf');
+      final enabled = Link('/etc/nginx/sites-enabled/$domain.conf');
+      if (await available.exists() && !await enabled.exists()) {
+        await enabled.create(available.path);
+      }
+      await const InternalCommandService().run(
+        'systemctl',
+        ['reload', 'nginx'],
+        throwOnError: false,
+      );
+    }
+
+    final updated = await sub.update(id: id, data: {'status': 'active'});
+    return (updated ?? sub).toMap();
+  }
+
+  Future<Map<String, dynamic>> switchPlan(
+    String id, {
+    required String planId,
+    String? actorId,
+  }) async {
+    final sub = await Subscription().find(id);
+    if (sub == null) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+    if (actorId != null && !_canAccess(sub, actorId)) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+
+    final targetPlan = await Plan().find(planId);
+    if (targetPlan == null) {
+      throw NotFoundException(message: 'Target plan not found.');
+    }
+    if (targetPlan.status != 'active') {
+      throw ValidationException({
+        'plan_id': ['Target plan is not active.']
+      });
+    }
+
+    final updated = await sub.update(id: id, data: {'plan_id': planId});
+    return {
+      'subscription': (updated ?? sub).toMap(),
+      'plan': targetPlan.toMap(),
+    };
+  }
+
+  Future<Map<String, dynamic>> createSsoSession(
+    String id, {
+    String? actorId,
+    String? panelBaseUrl,
+  }) async {
+    final sub = await Subscription().find(id);
+    if (sub == null) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+    if (actorId != null && !_canAccess(sub, actorId)) {
+      throw NotFoundException(message: 'Subscription not found.');
+    }
+
+    final ownerUserId = sub.userId?.trim() ?? '';
+    final owner = ownerUserId.isNotEmpty ? await User().find(ownerUserId) : null;
+    if (owner == null) {
+      throw NotFoundException(message: 'Subscription login user not found.');
+    }
+
+    final userMap = Map<String, dynamic>.from(owner.toMap());
+    userMap.remove('password');
+    final token = Auth.generateToken(userMap);
+    final base = (panelBaseUrl ?? FlintEnv.get('APP_URL', ''))
+        .trim()
+        .replaceAll(RegExp(r'/$'), '');
+    final loginUrl = base.isNotEmpty
+        ? '$base/login?sso_token=${Uri.encodeComponent(token)}'
+        : '/login?sso_token=${Uri.encodeComponent(token)}';
+
+    return {
+      'subscriptionId': id,
+      'domain': sub.primaryDomain,
+      'panelUsername': sub.panelUsername,
+      'token': token,
+      'loginUrl': loginUrl,
+    };
   }
 
   bool _canAccess(Subscription sub, String userId) {

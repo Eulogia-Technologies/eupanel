@@ -323,7 +323,7 @@ class GithubService {
 
   String _generateSecret() {
     final bytes = List.generate(
-        32, (_) => (DateTime.now().microsecondsSinceEpoch + _.hashCode) & 0xFF);
+        32, (i) => (DateTime.now().microsecondsSinceEpoch + i.hashCode) & 0xFF);
     return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 

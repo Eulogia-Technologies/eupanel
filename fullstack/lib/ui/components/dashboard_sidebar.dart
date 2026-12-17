@@ -1,4 +1,4 @@
-import 'package:flint_ui/flint_ui.dart';
+import 'package:flint_dart/ui.dart';
 
 class EuPanelDashboardSidebar extends StatelessComponent {
   EuPanelDashboardSidebar({
@@ -23,40 +23,58 @@ class EuPanelDashboardSidebar extends StatelessComponent {
         gap: 24,
       ),
       children: [
-        Sidebar(
-          items: _items,
-          activePath: activePath,
-          itemDartStyle: const DartStyle(
-            color: '#94a3b8',
-            background: 'transparent',
-            fontWeight: 500,
-            fontSize: 14,
-            radius: 10,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-            hover: DartStyle(
-              color: '#ffffff',
-              background: 'rgba(255, 255, 255, 0.05)',
-              transform: 'translateX(6px)',
-            ),
+        Column(
+          dartStyle: const DartStyle(
+            width: SizeValue.full,
+            gap: 6,
           ),
-          activeItemDartStyle: const DartStyle(
-            color: '#ffffff',
-            background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
-            fontWeight: 700,
-            fontSize: 14,
-            radius: 10,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-            shadow: '0 8px 20px rgba(14, 165, 233, 0.25)',
-            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-            hover: DartStyle(
-              transform: 'scale(1.02) translateX(4px)',
-            ),
-          ),
-          style: const {
-            'width': '100%',
-            'padding': '0',
-          },
+          children: [
+            for (final item in _items)
+              Link(
+                href: item.href,
+                dartStyle: activePath == _normalizePath(item.href)
+                    ? const DartStyle(
+                        display: Display.block,
+                        width: SizeValue.full,
+                        textDecoration: 'none',
+                        color: '#ffffff',
+                        background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        radius: 10,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 11,
+                        ),
+                        shadow: '0 8px 20px rgba(14, 165, 233, 0.25)',
+                        transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                        hover: DartStyle(
+                          transform: 'scale(1.02) translateX(4px)',
+                        ),
+                      )
+                    : const DartStyle(
+                        display: Display.block,
+                        width: SizeValue.full,
+                        textDecoration: 'none',
+                        color: '#94a3b8',
+                        background: 'transparent',
+                        fontWeight: 500,
+                        fontSize: 14,
+                        radius: 10,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 11,
+                        ),
+                        transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                        hover: DartStyle(
+                          color: '#ffffff',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          transform: 'translateX(6px)',
+                        ),
+                      ),
+                child: Text.span(item.label),
+              ),
+          ],
         ),
         if (isLoggedIn)
           Container(
@@ -168,23 +186,25 @@ class EuPanelDashboardSidebar extends StatelessComponent {
     );
   }
 
-  List<SidebarItem> get _items {
+  List<_SidebarItem> get _items {
     return [
-      const SidebarItem(label: 'Overview', href: '/dashboard'),
-      const SidebarItem(
+      const _SidebarItem(label: 'Overview', href: '/dashboard'),
+      const _SidebarItem(
           label: 'Subscriptions', href: '/dashboard/subscriptions'),
-      const SidebarItem(label: 'Websites', href: '/dashboard/websites-domains'),
-      const SidebarItem(label: 'DNS', href: '/dashboard/dns'),
-      const SidebarItem(label: 'SSL', href: '/dashboard/ssl'),
-      const SidebarItem(label: 'File Manager', href: '/dashboard/file-manager'),
-      const SidebarItem(label: 'Databases', href: '/dashboard/databases'),
-      const SidebarItem(label: 'Mail', href: '/dashboard/mail'),
+      const _SidebarItem(
+          label: 'Websites', href: '/dashboard/websites-domains'),
+      const _SidebarItem(label: 'DNS', href: '/dashboard/dns'),
+      const _SidebarItem(label: 'SSL', href: '/dashboard/ssl'),
+      const _SidebarItem(
+          label: 'File Manager', href: '/dashboard/file-manager'),
+      const _SidebarItem(label: 'Databases', href: '/dashboard/databases'),
+      const _SidebarItem(label: 'Mail', href: '/dashboard/mail'),
       if (role == 'admin') ...[
-        const SidebarItem(label: 'Servers', href: '/dashboard/servers'),
-        const SidebarItem(label: 'Plans', href: '/dashboard/plans'),
-        const SidebarItem(label: 'Jobs', href: '/dashboard/jobs'),
+        const _SidebarItem(label: 'Servers', href: '/dashboard/servers'),
+        const _SidebarItem(label: 'Plans', href: '/dashboard/plans'),
+        const _SidebarItem(label: 'Jobs', href: '/dashboard/jobs'),
       ],
-      const SidebarItem(label: 'Backups', href: '/dashboard/backups'),
+      const _SidebarItem(label: 'Backups', href: '/dashboard/backups'),
     ];
   }
 
@@ -195,4 +215,11 @@ class EuPanelDashboardSidebar extends StatelessComponent {
 
     return path.isEmpty ? '/' : path;
   }
+}
+
+class _SidebarItem {
+  const _SidebarItem({required this.label, required this.href});
+
+  final String label;
+  final String href;
 }

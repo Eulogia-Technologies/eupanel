@@ -18,6 +18,10 @@ class MailRoutes extends RouteGroup {
       '/',
       auth.handle(useController(MailController.new, (c) => c.create())),
     );
+    app.put(
+      '/:id/password',
+      auth.handle(useController(MailController.new, (c) => c.updatePassword())),
+    );
     app.delete(
       '/:id',
       auth.handle(useController(MailController.new, (c) => c.delete())),

@@ -1,4 +1,4 @@
-import 'package:flint_ui/flint_ui.dart';
+import 'package:flint_dart/ui.dart';
 
 class DashboardPageTopbar extends StatelessComponent {
   DashboardPageTopbar({
@@ -13,11 +13,41 @@ class DashboardPageTopbar extends StatelessComponent {
 
   @override
   View build() {
-    return Topbar(
-      title: title,
-      subtitle: subtitle,
+    return Container(
       dartStyle: _style,
-      actions: actions,
+      children: [
+        Column(
+          dartStyle: const DartStyle(gap: 4),
+          children: [
+            Text.h1(
+              title,
+              dartStyle: const DartStyle(
+                margin: EdgeInsets.all(0),
+                fontSize: 24,
+                fontWeight: 800,
+              ),
+            ),
+            if (subtitle.isNotEmpty)
+              Text.p(
+                subtitle,
+                dartStyle: const DartStyle(
+                  margin: EdgeInsets.all(0),
+                  color: '#64748b',
+                  fontSize: 14,
+                ),
+              ),
+          ],
+        ),
+        if (actions != null)
+          Container(
+            dartStyle: const DartStyle(
+              display: Display.flex,
+              alignItems: AlignItems.center,
+              gap: 10,
+            ),
+            child: actions,
+          ),
+      ],
     );
   }
 }
